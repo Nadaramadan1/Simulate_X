@@ -131,7 +131,7 @@ Simulate_X/
 │       ├── java/
 │       │   ├── app/
 │       │   ├── BankSimulation/
-│       │   ├── CarSimulation/
+│       │   ├── InventorySimulation/
 │       │   ├── common/
 │       │   ├── gui/
 │       │   └── statistics/

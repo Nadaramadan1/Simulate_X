@@ -1,5 +1,5 @@
 
-package CarSimulation;
+package InventorySimulation;
 
 public class Order {
 
@@ -17,7 +17,7 @@ public class Order {
         }
 
         if (orderDay < 0 || leadTime <= 0 ||
-                arrivalDay != orderDay + leadTime) {
+                arrivalDay != orderDay + leadTime + 1 ) {
             throw new IllegalArgumentException(
                     "Invalid order dates or lead time."
             );

@@ -1,25 +1,25 @@
 
-package CarSimulation;
+package InventorySimulation;
 
 import java.util.Random;
 
-public class DemandGenerator {
+public class RandomGenerator {
 
-    private final int[] demandValues;
+    private final int[] randomValues;
     private final double[] probabilities;
     private final double[] cumulativeProbabilities;
     private final Random random;
 
-    public DemandGenerator(int[] demandValues, double[] probabilities, long seed) {
+    public RandomGenerator(int[] randomValues, double[] probabilities, long seed) {
 
-        if (demandValues == null || probabilities == null
-                || demandValues.length == 0
-                || demandValues.length != probabilities.length) {
+        if (randomValues == null || probabilities == null
+                || randomValues.length == 0
+                || randomValues.length != probabilities.length) {
             throw new IllegalArgumentException(
-                    "Demand values and probabilities must be non-empty and of equal length.");
+                    "Random values and probabilities must be non-empty and of equal length.");
         }
 
-        this.demandValues = demandValues.clone();
+        this.randomValues = randomValues.clone();
         this.probabilities = probabilities.clone();
         this.cumulativeProbabilities = new double[probabilities.length];
         this.random = new Random(seed);
@@ -28,8 +28,8 @@ public class DemandGenerator {
 
         for (int i = 0; i < probabilities.length; i++) {
 
-            // FIX: Demand values cannot be negative.
-            if (demandValues[i] < 0) {
+            // FIX: Random values cannot be negative.
+            if (randomValues[i] < 0) {
                 throw new IllegalArgumentException("Demand cannot be negative.");
             }
 
@@ -50,7 +50,7 @@ public class DemandGenerator {
         cumulativeProbabilities[cumulativeProbabilities.length - 1] = 1.0;
     }
 
-    public int generateDemandFromRandom(double u) {
+    public int generateNumberFromRandom(double u) {
 
         if (!Double.isFinite(u) || u < 0.0 || u >= 1.0) {
             throw new IllegalArgumentException(
@@ -59,30 +59,19 @@ public class DemandGenerator {
 
         for (int i = 0; i < cumulativeProbabilities.length; i++) {
             if (u < cumulativeProbabilities[i]) {
-                return demandValues[i];
+                return randomValues[i];
             }
         }
 
-        return demandValues[demandValues.length - 1];
+        return randomValues[randomValues.length - 1];
     }
 
     public double nextUniform() {
         return random.nextDouble();
     }
 
-    public int nextDemand() {
-        return generateDemandFromRandom(nextUniform());
+    public int nextRandom() {
+        return generateNumberFromRandom(nextUniform());
     }
 
-    public int[] getDemandValues() {
-        return demandValues.clone();
-    }
-
-    public double[] getProbabilities() {
-        return probabilities.clone();
-    }
-
-    public double[] getCumulativeProbabilities() {
-        return cumulativeProbabilities.clone();
-    }
 }

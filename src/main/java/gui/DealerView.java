@@ -1,7 +1,7 @@
 
 package gui;
 
-import CarSimulation.*;
+import InventorySimulation.*;
 import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -14,8 +14,10 @@ import java.util.List;
 
 public class DealerView {
 
-    private Label totalProfitValue;
-    private Label averageProfitValue;
+    private Label averageSellingProfitValue;
+    private Label averageHoldingCostValue;
+    private Label averageOrderingingCostValue;
+    private Label averageNetProfitValue;
     private Label averageInventoryValue;
     private Label averageShowroomValue;
     private Label shortageDaysValue;
@@ -26,7 +28,8 @@ public class DealerView {
     private Label comparisonDemandValue;
     private Label comparisonLeadTimeValue;
 
-    private TableView<DailySalesRecord> table;
+    private TableView<DailyDataRecord> table;
+
 
     private TextField daysField;
     private TextField reviewField;
@@ -34,6 +37,11 @@ public class DealerView {
     private BarChart<String, Number> demandSalesChart;
     private LineChart<String, Number> profitChart;
     private LineChart<String, Number> stockChart;
+
+    private List<Integer> arrivals;
+    private List<Integer> netProfit;
+    private List<Order> orders;
+
 
     public Parent createView() {
 
@@ -118,18 +126,27 @@ public class DealerView {
                 new Label("Run the simulation to see daily results.")
         );
 
-        table.setColumnResizePolicy(
-                TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS
-        );
+
 
         table.setPrefHeight(350);
 
         addColumn("Day", "day");
+        addColumn("Arrived", "arrivedOrders");
+        addColumn("BeginShow", "beginShow");
+        addColumn("BeginInv", "beginInv");
         addColumn("Demand", "demand");
+        addColumn("SoldShow", "soldShow");
+        addColumn("SoldInv", "soldInv");
         addColumn("Sold", "totalSold");
         addColumn("Shortage", "shortage");
-        addColumn("Ending Inventory", "endingInventory");
-        addColumn("Ending Showroom", "endingShowroom");
+        addColumn("EndingInv", "endingInv");
+        addColumn("EndingShow", "endingShow");
+        addColumn("Lead Time", "leadTime");
+        addColumn("Order Quantity", "orderQuantity");
+        addColumn("Selling Profit", "sellingProfit");
+        addColumn("Holding Cost", "holdingCost");
+        addColumn("Order Cost", "orderCost");
+        addColumn("Net Profit", "netProfit");
 
         VBox tableSection = new VBox(
                 10,
@@ -263,21 +280,25 @@ public class DealerView {
         grid.setHgap(15);
         grid.setVgap(15);
 
-        totalProfitValue = new Label("-");
-        averageProfitValue = new Label("-");
+        averageSellingProfitValue = new Label("-");
+        averageHoldingCostValue = new Label("-");
+        averageOrderingingCostValue = new Label("-");
+        averageNetProfitValue = new Label("-");
         averageInventoryValue = new Label("-");
         averageShowroomValue = new Label("-");
         shortageDaysValue = new Label("-");
         averageDemandValue = new Label("-");
         averageLeadTimeValue = new Label("-");
 
-        addStatistic(grid, 0, 0, "Total Net Profit", totalProfitValue);
-        addStatistic(grid, 1, 0, "Average Daily Profit", averageProfitValue);
-        addStatistic(grid, 2, 0, "Average Ending Inventory", averageInventoryValue);
-        addStatistic(grid, 0, 1, "Average Ending Showroom", averageShowroomValue);
-        addStatistic(grid, 1, 1, "Shortage Days", shortageDaysValue);
-        addStatistic(grid, 2, 1, "Experimental Average Demand", averageDemandValue);
-        addStatistic(grid, 0, 2, "Experimental Average Lead Time", averageLeadTimeValue);
+        addStatistic(grid, 0, 0, "Average Selling Profit", averageSellingProfitValue);
+        addStatistic(grid, 1, 0, "Average Holding Cost", averageHoldingCostValue);
+        addStatistic(grid, 2, 0, "Average Ordering Cost", averageOrderingingCostValue);
+        addStatistic(grid, 0, 1, "Average Net Profit", averageNetProfitValue);
+        addStatistic(grid, 1, 1, "Average Ending Inventory", averageInventoryValue);
+        addStatistic(grid, 2, 1, "Average Ending Showroom", averageShowroomValue);
+        addStatistic(grid, 0, 2, "Shortage Days", shortageDaysValue);
+        addStatistic(grid, 1, 2, "Experimental Average Demand", averageDemandValue);
+        addStatistic(grid, 2, 2, "Experimental Average Lead Time", averageLeadTimeValue);
 
         return grid;
     }
@@ -290,7 +311,7 @@ public class DealerView {
             Label value
     ) {
 
-        VBox card = new VBox(8);
+        VBox card = new VBox(5);
         card.setPadding(new Insets(15));
         card.setPrefWidth(210);
 
@@ -316,22 +337,37 @@ public class DealerView {
 
     private void addColumn(String title, String property) {
 
-        TableColumn<DailySalesRecord, Object> column =
+        TableColumn<DailyDataRecord, Object> column =
                 new TableColumn<>(title);
 
         column.setCellValueFactory(data -> {
 
-            DailySalesRecord record = data.getValue();
+            DailyDataRecord record = data.getValue();
             Object value;
 
-            switch (property) {
-
+            switch(property) {
                 case "day":
                     value = record.getDay();
                     break;
 
+                case "beginInv":
+                    value = record.getBeginningInventory();
+                    break;
+
+                case "beginShow":
+                    value = record.getBeginningShowroom();
+                    break;
+
                 case "demand":
                     value = record.getDemand();
+                    break;
+
+                case "soldInv":
+                    value = record.getSoldFromInventory();
+                    break;
+
+                case "soldShow":
+                    value = record.getSoldFromShowroom();
                     break;
 
                 case "totalSold":
@@ -342,12 +378,49 @@ public class DealerView {
                     value = record.getShortage();
                     break;
 
-                case "endingInventory":
+                case "endingInv":
                     value = record.getEndingInventory();
                     break;
 
-                case "endingShowroom":
+                case "endingShow":
                     value = record.getEndingShowroom();
+                    break;
+
+                case "holdingCost":
+                    value = record.getHoldingCost();
+                    break;
+
+                case "sellingProfit":
+                    value = record.getSellingProfit();
+                    break;
+
+                case "arrivedOrders":
+                    value = arrivals.get(record.getDay() - 1);
+                    break;
+
+                case "netProfit":
+                    value = netProfit.get(record.getDay() - 1);
+                    break;
+
+                case "orderQuantity":
+                    if (orders.get(record.getDay() - 1) != null) {
+                        value = orders.get(record.getDay() - 1).getQuantity();
+                    }
+                    else { value = "-"; }
+                    break;
+
+                case "leadTime":
+                    if (orders.get(record.getDay() - 1) != null) {
+                        value = orders.get(record.getDay() - 1).getLeadTime();
+                    }
+                    else { value = "-"; }
+                    break;
+
+                case "orderCost":
+                    if (orders.get(record.getDay() - 1) != null) {
+                        value = "20000";
+                    }
+                    else { value = "-"; }
                     break;
 
                 default:
@@ -356,6 +429,7 @@ public class DealerView {
 
             return new ReadOnlyObjectWrapper<>(value);
         });
+
 
         table.getColumns().add(column);
     }
@@ -379,18 +453,18 @@ public class DealerView {
             int[] leadTimeValues = {1, 2, 3};
             double[] leadTimeProbabilities = {0.40, 0.35, 0.25};
 
-            CarDealershipInventoryManager manager =
-                    new CarDealershipInventoryManager(3, 4);
+            OneDaySimulator manager =
+                    new OneDaySimulator(3, 4);
 
-            DemandGenerator demandGenerator =
-                    new DemandGenerator(
+            RandomGenerator demandGenerator =
+                    new RandomGenerator(
                             demandValues,
                             demandProbabilities,
                             42L
                     );
 
-            LeadTimeGenerator leadTimeGenerator =
-                    new LeadTimeGenerator(
+            RandomGenerator leadTimeGenerator =
+                    new RandomGenerator(
                             leadTimeValues,
                             leadTimeProbabilities,
                             24L
@@ -408,15 +482,28 @@ public class DealerView {
 
             simulator.runSimulation(days);
 
-            List<DailySalesRecord> records = manager.getHistory();
+            List<DailyDataRecord> records = manager.getHistory();
+            arrivals = simulator.getArrivalsPerDay();
+            orders = simulator.getOrdersPerDay();
+            netProfit = simulator.getNetProfitPerDay();
 
             table.getItems().setAll(records);
 
-            totalProfitValue.setText(
-                    String.format("%,.0f LE", simulator.getTotalNetProfit())
+
+
+            averageSellingProfitValue.setText(
+                    String.format("%,.2f LE", simulator.getAverageSellingProfit())
             );
 
-            averageProfitValue.setText(
+            averageHoldingCostValue.setText(
+                    String.format("%,.2f LE", simulator.getAverageHoldingCost())
+            );
+
+            averageOrderingingCostValue.setText(
+                    String.format("%,.2f LE", simulator.getAverageOrderingCost(days))
+            );
+
+            averageNetProfitValue.setText(
                     String.format("%,.2f LE", simulator.getAverageNetProfit())
             );
 
@@ -456,7 +543,7 @@ public class DealerView {
                 comparisonLeadTimeValue.setText("N/A - No new orders");
             }
 
-            updateCharts(records, simulator.getProfitPerDay());
+            updateCharts(records, simulator.getNetProfitPerDay());
 
         } catch (NumberFormatException ex) {
 
@@ -473,7 +560,7 @@ public class DealerView {
     }
 
     private void updateCharts(
-            List<DailySalesRecord> records,
+            List<DailyDataRecord> records,
             List<Integer> dailyProfits
     ) {
 
@@ -503,7 +590,7 @@ public class DealerView {
 
         for (int i = 0; i < records.size(); i++) {
 
-            DailySalesRecord record = records.get(i);
+            DailyDataRecord record = records.get(i);
             String dayLabel = "Day " + record.getDay();
 
             demandSeries.getData().add(
