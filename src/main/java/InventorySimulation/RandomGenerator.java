@@ -28,7 +28,7 @@ public class RandomGenerator {
 
         for (int i = 0; i < probabilities.length; i++) {
 
-            // FIX: Random values cannot be negative.
+            //Random values cannot be negative.
             if (randomValues[i] < 0) {
                 throw new IllegalArgumentException("Demand cannot be negative.");
             }

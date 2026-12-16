@@ -1,6 +1,6 @@
 
 package InventorySimulation;
-
+// a record for one order
 public class Order {
 
     private final int quantity;
@@ -31,10 +31,6 @@ public class Order {
 
     public int getQuantity() {
         return quantity;
-    }
-
-    public int getOrderDay() {
-        return orderDay;
     }
 
     public int getArrivalDay() {

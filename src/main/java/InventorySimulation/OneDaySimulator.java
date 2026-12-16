@@ -13,9 +13,6 @@ public class OneDaySimulator {
 
     private int inventory;
     private int showroom;
-    private int totalShortage;
-    private int totalSoldCars;
-    private int totalDemand;
     private final List<DailyDataRecord> history = new ArrayList<>();
 
     public OneDaySimulator(int initialInventory, int initialShowroom) {
@@ -62,6 +59,7 @@ public class OneDaySimulator {
         int soldFromShow = Math.min(this.showroom, remainingDemand);
         this.showroom -= soldFromShow;
 
+        // calculation of the profits and the costs
         int totalSoldToday = soldFromInv + soldFromShow;
         int shortageToday = demand - totalSoldToday;
         int sellingProfitToday = (totalSoldToday * CAR_SELLING_PROFIT);
@@ -69,10 +67,7 @@ public class OneDaySimulator {
         int netProfitToday = sellingProfitToday - holdingCostToday;
 
 
-        this.totalDemand += demand;
-        this.totalSoldCars += totalSoldToday;
-        this.totalShortage += shortageToday;
-
+        // recording the data of the day
         DailyDataRecord record = new DailyDataRecord(
                 day,
                 u,
@@ -105,18 +100,6 @@ public class OneDaySimulator {
 
     public int getShowroom() {
         return showroom;
-    }
-
-    public int getTotalShortage() {
-        return totalShortage;
-    }
-
-    public int getTotalSoldCars() {
-        return totalSoldCars;
-    }
-
-    public int getTotalDemand() {
-        return totalDemand;
     }
 
     public List<DailyDataRecord> getHistory() {

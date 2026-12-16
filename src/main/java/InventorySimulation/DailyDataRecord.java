@@ -1,4 +1,5 @@
 package InventorySimulation;
+// a record for the data of one day
 public class DailyDataRecord {
     private final int day;
     private final double randomNumber;
@@ -46,6 +47,7 @@ public class DailyDataRecord {
         this.endingShowroom = endingShowroom;
     }
 
+    // getters
     public int getDay() { return day; }
     public int getDemand() { return demand; }
     public int getBeginningInventory() { return beginningInventory; }

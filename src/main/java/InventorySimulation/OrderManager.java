@@ -3,7 +3,7 @@ package InventorySimulation;
 
 import java.util.ArrayList;
 import java.util.List;
-
+// ordering manager
 public class OrderManager {
 
     private final int N;
@@ -25,10 +25,7 @@ public class OrderManager {
         this.leadTimeGenerator = LTgenerator;
     }
 
-    public boolean isReviewDay(int day) {
-        return day > 0 && day % N == 0;
-    }
-
+    // adds the initial order specified in the problem
     public void addInitialOrder(int quantity, int arrivalDay) {
         int orderDay = 0;
         int leadTime = arrivalDay;
@@ -37,6 +34,12 @@ public class OrderManager {
         placedOrders.add(order);
     }
 
+    // checks if its order day
+    public boolean isReviewDay(int day) {
+        return day > 0 && day % N == 0;
+    }
+
+    //places an order if it is review day
     public Order placeOrder(int orderDay, int currentStock) {
         Order order;
         int placedOrdersQuantity = 0;
@@ -56,6 +59,7 @@ public class OrderManager {
         return order;
     }
 
+    // returns orders arriving in a day
     public ArrayList<Order> ordersArrivingToday(int day) {
 
         if (day < 0) {
